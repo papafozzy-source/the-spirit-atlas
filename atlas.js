@@ -85,7 +85,7 @@ $("first").onchange=compare;$("second").onchange=compare;
 const fields={
  "Appearance":["Shadow figure","Apparition","Animal-like","Winged","Serpent"],"Environment":["Forest","Water","Residence","Cemetery","Mountain"],"Behavior":["Watching silently","Crying","Mimicry","Disappeared"],"Body shape":["Humanlike","Animal-like","Indistinct"],"Height":["Under 5 feet","5–7 feet","Over 7 feet"],"Eyes":["No visible eyes","Visible eyes"],"Movement":["Still","Walking","Running","Floating"],"Reaction to light":["Disappeared","Remained visible"],"Lighting":["Daylight","Flashlight only","Dusk","Complete darkness"],"Distance":["Under 10 feet","10–50 feet","50–100 feet","Over 100 feet"],"Duration":["Under 5 seconds","5–30 seconds","30 seconds–2 minutes","Over 2 minutes"],"Witnesses":["Single witness","Multiple witnesses"],"Sounds":["Rustling vegetation","Silence","Voice"],"Region":null
 };
-for(const [key,opts] of Object.entries(fields)){const l=el("label",key,$("questions"));const n=el(opts?"select":"input",undefined,l);n.name=key;if(opts){for(const v of ["Unknown",...opts])el("option",v,n).value=v}else n.placeholder="e.g. Mississippi, USA"}
+for(const [key,opts] of Object.entries(fields)){const l=el("label",key,$("questions"));const n=el(opts?"select":"input",undefined,l);n.name=key;n.setAttribute("aria-label",key);if(opts){for(const v of ["Unknown",...opts])el("option",v,n).value=v}else n.placeholder="e.g. Mississippi, USA"}
 const observationOnly=new Set(["Lighting","Distance","Duration","Witnesses","Sounds","Region","Movement"]);
 function assess(answers){
  const specified=Object.entries(answers).filter(([k,v])=>v&&v!=="Unknown");
