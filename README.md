@@ -11,7 +11,7 @@ Original dark field-terminal interface with brass and muted green accents; no de
 - No paid AI dependency, login or backend required.
 
 ## Local edition
-Download the repository ZIP, extract it, and open `index.html`. The reference dataset and artwork are included, so they work offline. Linked external sources require internet access. Browser-local case storage varies by browser; export important reports and backups. No cloud synchronization or attachment storage in this edition.
+For a phone or Android content-file viewer, run `node build-offline.mjs` to create a single `Spirit_Atlas_Offline.html` containing all reference data, CSS, scripts, and illustrations; open that HTML directly without extraction. On a desktop, you can also download the repository ZIP, extract it, and open `index.html`. The reference dataset and artwork are included, so they work offline. Linked external sources require internet access. Browser-local case storage varies by browser; export important reports and backups. No cloud synchronization or attachment storage in this edition.
 
 ## Publication
 This repository is the standalone source. The existing PICB Atlas remains independent and unchanged. The website is static and can be served unchanged by any static host.

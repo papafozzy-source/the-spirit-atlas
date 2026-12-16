@@ -24,7 +24,7 @@ function show(name){
  view=name;for(const n of document.querySelectorAll(".view"))n.hidden=n.id!=="view-"+name;
  for(const b of document.querySelectorAll("[data-view]"))if(b.dataset.view===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
  if(name==="cases")renderCases();if(name==="compare")compare();
- if(location.hash!=="#"+name)history.replaceState(null,"","#"+name);
+ if(location.hash!=="#"+name){try{history.replaceState(null,"","#"+name)}catch{}}
  window.scrollTo({top:0,behavior:"auto"});
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
@@ -115,15 +115,15 @@ function renderReport(c){
  if(c.notes)el("p","Witness notes: "+c.notes,p);
 }
 $("match").onclick=()=>{const answers=Object.fromEntries(new FormData($("questions")));const results=assess(answers);current={id:Date.now().toString(36),date:new Date().toISOString(),notes:$("notes").value,...results};renderReport(current);$("save").disabled=false;$("print").disabled=false;$("case-status").textContent=""};
-const key="spirit-atlas-cases-v1";
-function read(){try{const saved=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(saved)?saved:[]}catch{return []}}
-function write(v){localStorage.setItem(key,JSON.stringify(v))}
-$("save").onclick=()=>{if(!current)return;try{current.notes=$("notes").value;const all=read().filter(c=>c.id!==current.id);all.push(current);write(all);text("case-status","Saved on this device.")}catch{ text("case-status","Storage unavailable; print the report or use another browser.")}};
+const key="spirit-atlas-cases-v1";let temporaryCases=[];let storageAvailable=true;
+function read(){if(!storageAvailable)return temporaryCases;try{const saved=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(saved)?saved:[]}catch{storageAvailable=false;return temporaryCases}}
+function write(v){temporaryCases=v;if(storageAvailable){try{localStorage.setItem(key,JSON.stringify(v))}catch{storageAvailable=false}}}
+$("save").onclick=()=>{if(!current)return;try{current.notes=$("notes").value;const all=read().filter(c=>c.id!==current.id);all.push(current);write(all);text("case-status",storageAvailable?"Saved on this device.":"Saved for this session only; export cases before closing.")}catch{ text("case-status","Storage unavailable; print the report or use another browser.")}};
 $("print").onclick=()=>{if(current){current.notes=$("notes").value;renderReport(current);window.print()}};
 function renderCases(){const root=$("case-list");root.replaceChildren();const cases=read();if(!cases.length){el("div","No saved cases on this device.",root,"empty-state");return}for(const c of cases.slice().reverse()){const card=el("article",undefined,root);el("h2","Case "+c.id,card);el("p",new Date(c.date).toLocaleString(),card,"muted");el("p",c.assessment,card);el("p",c.notes||"No witness notes.",card);
  const open=el("button","Open report",card);open.onclick=()=>{current=c;show("identify");$("notes").value=c.notes||"";for(const [k,v] of Object.entries(c.answers||{}))if($("questions").elements.namedItem(k))$("questions").elements.namedItem(k).value=v;renderReport(c);$("save").disabled=false;$("print").disabled=false};
  const del=el("button","Delete local case",card);del.onclick=()=>{if(confirm("Delete this case from this device?")){try{write(read().filter(x=>x.id!==c.id));renderCases()}catch{alert("Could not delete the case.")}}}}}
 $("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(read(),null,2)],{type:"application/json"}));const a=el("a");a.href=url;a.download="spirit-atlas-cases.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-text("entry-total",String(records.length));text("art-total",String(records.filter(e=>e.image).length));
+if(!records.length){text("count","Reference data did not load");return;}text("entry-total",String(records.length));text("art-total",String(records.filter(e=>e.image).length));
 browse();show(location.hash.slice(1)||"archive");
 })();
