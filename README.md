@@ -2,7 +2,7 @@
 An independent field archive of folklore, mythology, religion and reported encounters.
 
 ## Field reference edition
-Original dark field-terminal interface with brass and muted green accents; no decorative occult symbols. The archive includes 255 source-labelled records (234 inherited from the public PICB Spirit Atlas plus 21 new) and 52 embedded WebP illustrations (31 inherited, 21 original AI-generated illustrations). Five inherited prototype folklore profiles are clearly marked as preliminary and are not included in the source-labelled count.
+Original dark field-terminal interface with brass and muted green accents; no decorative occult symbols. The archive includes 255 source-labelled records (234 inherited from the public PICB Spirit Atlas plus 21 new) and 84 local WebP illustrations (31 inherited, 53 original AI-generated illustrations), including 16 separate working field classifications. Five inherited prototype folklore profiles are clearly marked as preliminary and are not included in the source-labelled count.
 
 - Search by names, aliases, traditions and appearance.
 - Browse record illustrations and sources, and compare references side by side.
@@ -12,6 +12,9 @@ Original dark field-terminal interface with brass and muted green accents; no de
 
 ## Cryptid and Native American expansion
 Nine cryptids and twelve nation-specific Native American records were added, including Nalusa Falaya and Nalusa Chito. New cryptid artwork depicts reported descriptions as artistic interpretations, not photographs or evidence. Native American artwork depicts landscapes, flora, or material context rather than inventing likenesses of sacred beings; these are artistic interpretations, not documentary images or tribal endorsements. Cultural perspectives are attributed separately and linked to publicly shared sources. The original public PICB Atlas is unchanged.
+
+## Illustrated paranormal field classifications
+The archive and identification tool include 16 editorial working classifications such as poltergeist, mimic, restless spirit and residual haunting. The illustrations show reported or imagined scenarios and are explicitly AI interpretations; they are not evidence of an entity or cause. The original sourced count remains 255. Sixteen additional deity and monster illustrations include Baldr, Poseidon, Hermes, Medusa and Fenrir.
 
 ## Local edition
 For a phone or Android content-file viewer, run `node build-offline.mjs` to create a single `Spirit_Atlas_Offline.html` containing all reference data, CSS, scripts, and illustrations; open that HTML directly without extraction. On a desktop, you can also download the repository ZIP, extract it, and open `index.html`. The reference dataset and artwork are included, so they work offline. Linked external sources require internet access. Browser-local case storage varies by browser; export important reports and backups. No cloud synchronization or attachment storage in this edition.
