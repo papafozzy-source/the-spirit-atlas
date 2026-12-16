@@ -1,21 +1,20 @@
 # The Spirit Atlas
-*Exploring the mysteries of the unseen.*
+An independent field archive of folklore, mythology, religion and reported encounters.
 
-Public development of an independent illustrated supernatural encyclopedia and investigation toolkit.
+## Field reference edition
+Original dark field-terminal interface with brass and muted green accents; no decorative occult symbols. The archive includes 234 source-labelled records imported from the public PICB Spirit Atlas and 31 source-attributed WebP illustrations. Six inherited prototype folklore profiles are clearly marked as preliminary and are not included in the source-labelled count.
 
-## Approved scope
-- Free online edition and downloadable offline field edition, sharing versioned content.
-- Charcoal, antique gold, Gothic library aesthetic; no occult symbols.
-- Import only the public PICB Atlas records and appropriately licensed artwork; never private curriculum or credentials.
-- Expand worldwide spirits, religious traditions, folklore, apparitions and cryptids.
-- Entity identification through explainable weighted folklore characteristics, regional filtering and progressive questions. Unknown answers must not count as contradictions. Scores are similarities, never probabilities of supernatural activity.
-- Ordinary explanations, observation limitations, independent witness statements and evidence assessment.
-- Local private case files, attachments, export/import, printable reports and entity comparison.
-- Source attribution, cultural context and clearly separated Christian theological interpretations.
-- No paid AI dependency.
+- Search by names, aliases, traditions and appearance.
+- Browse record illustrations and sources, and compare references side by side.
+- Generate a folklore correlation report with ordinary explanations and an unconfirmed evidence assessment.
+- Save private notes locally, export case files and print reports.
+- No paid AI dependency, login or backend required.
 
-## Development status
-Planning and initial implementation. No production deployment or complete data migration yet.
+## Local edition
+Download the repository ZIP, extract it, and open `index.html`. The reference dataset and artwork are included, so they work offline. Linked external sources require internet access. Browser-local case storage varies by browser; export important reports and backups. No cloud synchronization or attachment storage in this edition.
 
-## Privacy
-Case records stay on the user's device by default. Never commit case records, credentials or private source material to this repository.
+## Publication
+This repository is the standalone source. The existing PICB Atlas remains independent and unchanged. The website is static and can be served unchanged by any static host.
+
+## Evidence and sources
+Folklore text and tag overlaps are not probabilities and cannot establish that an encounter was supernatural. Source labels distinguish religious and cultural accounts from PICB Christian theological interpretation; image captions provide attribution and licence. Do not add private curriculum, accounts, credentials or investigation files to this public repository.

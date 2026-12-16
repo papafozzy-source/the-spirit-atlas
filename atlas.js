@@ -1,0 +1,129 @@
+"use strict";
+(()=>{
+const records=window.ATLAS_RECORDS||[];
+const drafts=[
+{id:"shadow-person",name:"Shadow Person",community:"Modern paranormal folklore",category:"Folklore prototypes",beingType:"reported apparition",appearance:"Dark humanlike figure in anecdotal accounts.",attributedRole:"Reported in accounts of shadowy figures.",matchTags:["Shadow figure","Watching silently","Humanlike","No visible eyes","Disappeared"],draft:true},
+{id:"leshy",name:"Leshy",community:"Slavic folklore",category:"Folklore prototypes",beingType:"woodland spirit",appearance:"Variable humanlike appearance and size in stories.",attributedRole:"Associated with woodland folklore.",matchTags:["Forest","Humanlike","Under 5 feet","Over 7 feet"],draft:true},
+{id:"duende",name:"Duende",community:"Iberian and Latin American folklore",category:"Folklore prototypes",beingType:"folklore being",appearance:"Small supernatural beings in diverse stories.",attributedRole:"Varies according to regional traditions.",matchTags:["Forest","Under 5 feet","Humanlike"],draft:true},
+{id:"sasquatch",name:"Sasquatch",community:"North American cryptozoology",category:"Folklore prototypes",beingType:"cryptid",appearance:"Alleged large hairy woodland humanoid.",attributedRole:"Subject of unverified sightings and stories.",matchTags:["Forest","Humanlike","Over 7 feet"],draft:true},
+{id:"kodama",name:"Kodama",community:"Japanese folklore",category:"Folklore prototypes",beingType:"tree spirit",appearance:"Depictions vary.",attributedRole:"Associated with trees.",matchTags:["Forest"],draft:true},
+{id:"la-llorona",name:"La Llorona",community:"Latin American folklore",category:"Folklore prototypes",beingType:"legendary apparition",appearance:"Legendary weeping woman.",attributedRole:"Associated with water in many tellings.",matchTags:["Humanlike","Water","Crying"],draft:true}
+].map(e=>({...e,aliases:[],comparisonTags:[],sources:[],comparisons:[],sourceContext:"Imported from the earlier standalone prototype. Detailed references and cultural review are pending.",interpretiveNote:"Preliminary folklore profile, not a verified observation."}));
+const all=[...records,...drafts].sort((a,b)=>a.name.localeCompare(b.name));
+const numbered=new Map(all.map((e,i)=>[e.id,String(i+1).padStart(3,"0")]));
+const $=id=>document.getElementById(id);
+const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;if(parent)parent.append(n);return n};
+const byId=id=>all.find(r=>r.id===id);
+const text=(id,value)=>{$(id).textContent=value||"Not indexed"};
+const normalize=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const searchText=e=>normalize([e.name,e.community,e.category,e.beingType,e.appearance,e.attributedRole,e.sourceContext,...(e.aliases||[]),...(e.comparisonTags||[])].join(" "));
+const searchIndex=new Map(all.map(e=>[e.id,searchText(e)]));
+let selected=byId("odin")||all[0],shown=[],view="archive";
+function show(name){
+ if(!["archive","identify","compare","cases"].includes(name))name="archive";
+ view=name;for(const n of document.querySelectorAll(".view"))n.hidden=n.id!=="view-"+name;
+ for(const b of document.querySelectorAll("[data-view]"))if(b.dataset.view===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+ if(name==="cases")renderCases();if(name==="compare")compare();
+ if(location.hash!=="#"+name)history.replaceState(null,"","#"+name);
+ window.scrollTo({top:0,behavior:"auto"});
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+document.querySelector(".identity").addEventListener("click",e=>{e.preventDefault();show("archive")});
+function safeLink(parent,label,url){
+ try{const u=new URL(url);if(u.protocol!=="https:")return;const a=el("a",label,parent);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";}catch{}
+}
+const artPath=e=>e.image?.src||"";
+function updateSelection(scroll=false){
+ if(!selected)return;
+ const e=selected;
+ text("entity-type",e.draft?"PROTOTYPE RECORD":"SOURCE-LABELLED REFERENCE");
+ text("entity-name",e.name);text("entity-category",e.category);text("entity-id","ATLAS / "+numbered.get(e.id));
+ text("entity-tradition",e.community);text("entity-kind",e.beingType);text("entity-aliases",e.aliases?.join(" · ")||"None indexed");
+ text("entity-appearance",e.appearance);text("entity-role",e.attributedRole);text("entity-context",e.sourceContext);
+ text("entity-note",e.interpretiveNote);text("theology-label",e.christianClassification?.label||"Not yet reviewed");text("theology-text",e.christianClassification?.explanation||"No theological interpretation has been indexed.");
+ text("entity-evidence",e.draft?"Preliminary folklore profile · Sources pending":"Source-labelled cultural or religious account · Not verified as a supernatural being");
+ const img=$("entity-image"),empty=$("image-empty"),source=$("art-source");img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src");empty.hidden=false;
+ source.hidden=true;source.removeAttribute("href");text("art-caption",e.image?.caption||"Illustration pending");
+ $("art-credit").textContent=e.image?[e.image.credit,e.image.license].filter(Boolean).join(" · "):"";
+ if(e.image){const id=e.id;img.alt=e.image.alt||e.name;img.loading="eager";img.onload=()=>{if(selected.id===id){img.hidden=false;empty.hidden=true}};img.onerror=()=>{if(selected.id===id){img.hidden=true;empty.hidden=false}};img.src=artPath(e);try{const u=new URL(e.image.sourceUrl);if(u.protocol==="https:"){source.href=u.href;source.hidden=false}}catch{}}
+ const sources=$("sources");sources.replaceChildren();for(const s of e.sources||[])safeLink(el("li",undefined,sources),s.title,s.url);
+ if(!e.sources?.length)el("li","Source review pending",sources);
+ const related=$("related");related.replaceChildren();for(const r of e.comparisons||[]){const b=el("button",r.name,related);b.type="button";b.title=r.connection||"Related entry";b.onclick=()=>openEntry(r.id,true)}
+ for(const b of $("entries").children)b.setAttribute("aria-current",String(b.dataset.id===e.id));
+ if(scroll)$("entity-panel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function openEntry(id,scroll){const r=byId(id);if(!r)return;selected=r;if(view!=="archive")show("archive");updateSelection(scroll)}
+function rank(e,q){const n=normalize(e.name),a=(e.aliases||[]).map(normalize);return n===q||a.includes(q)?3:n.startsWith(q)||a.some(v=>v.startsWith(q))?2:n.includes(q)?1:0}
+function browse({selectFirst=false}={}){
+ const q=normalize($("search").value.trim()),cat=$("category").value;
+ shown=all.filter(e=>(!cat||e.category===cat)&&(!q||searchIndex.get(e.id).includes(q))).sort((a,b)=>rank(b,q)-rank(a,q)||a.name.localeCompare(b.name));
+ text("count",shown.length+" / "+all.length);
+ const root=$("entries");root.replaceChildren();if(!shown.length){el("p","No matching entities.",root,"muted");return}
+ if(selectFirst||!shown.some(e=>e.id===selected?.id))selected=shown[0];
+ for(const e of shown){const b=el("button",undefined,root,"catalog-entry");b.type="button";b.dataset.id=e.id;b.setAttribute("aria-current",String(e.id===selected?.id));
+  if(e.image){const im=el("img",undefined,b,"entry-thumb");im.src=artPath(e);im.alt="";im.loading="lazy";im.onerror=()=>{im.remove();const n=el("span",numbered.get(e.id),undefined,"entry-thumb entry-num");b.prepend(n)}}else el("span",numbered.get(e.id),b,"entry-thumb entry-num");
+  const span=el("span",undefined,b,"entry-text");el("strong",e.name,span);el("small",e.community,span);b.onclick=()=>openEntry(e.id,innerWidth<621)}
+ updateSelection();
+ if(selectFirst)$("entity-panel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("search").addEventListener("input",()=>browse());
+$("category").addEventListener("change",()=>browse());
+$("search-form").addEventListener("submit",e=>{e.preventDefault();$("search").blur();browse({selectFirst:true})});
+for(const c of [...new Set(all.map(e=>e.category))].sort())el("option",c,$("category")).value=c;
+for(const e of all)for(const id of ["first","second"])el("option",e.name,$(id)).value=e.id;
+$("first").value="odin";$("second").value="zeus";
+function step(delta){const list=shown.length?shown:all;const i=list.findIndex(e=>e.id===selected?.id);openEntry(list[(i+delta+list.length)%list.length].id,false)}
+$("previous").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("compare-current").onclick=()=>{$("first").value=selected.id;if($("second").value===selected.id)$("second").value=all.find(e=>e.id!==selected.id).id;show("compare")};
+function compare(){
+ const root=$("comparison");root.replaceChildren();
+ for(const id of ["first","second"]){const e=byId($(id).value);if(!e)continue;const card=el("article",undefined,root,"comparison-card");el("h2",e.name,card);el("p",e.community,card,"muted");if(e.image){const image=el("img",undefined,card);image.src=artPath(e);image.alt=e.image.alt||e.name;el("p",[e.image.credit,e.image.license].join(" · "),card,"muted");safeLink(card,"Artwork source",e.image.sourceUrl)}
+ for(const [label,value] of [["Appearance",e.appearance],["Traditional role",e.attributedRole],["Themes",e.comparisonTags?.join(", ")]]){el("strong",label,card);el("p",value||"Not indexed",card)}
+ el("p",e.draft?"Preliminary folklore profile; source review pending.":"Source-labelled account, not verified evidence.",card,"muted")}
+}
+$("first").onchange=compare;$("second").onchange=compare;
+const fields={
+ "Appearance":["Shadow figure","Apparition","Animal-like","Winged","Serpent"],"Environment":["Forest","Water","Residence","Cemetery","Mountain"],"Behavior":["Watching silently","Crying","Mimicry","Disappeared"],"Body shape":["Humanlike","Animal-like","Indistinct"],"Height":["Under 5 feet","5–7 feet","Over 7 feet"],"Eyes":["No visible eyes","Visible eyes"],"Movement":["Still","Walking","Running","Floating"],"Reaction to light":["Disappeared","Remained visible"],"Lighting":["Daylight","Flashlight only","Dusk","Complete darkness"],"Distance":["Under 10 feet","10–50 feet","50–100 feet","Over 100 feet"],"Duration":["Under 5 seconds","5–30 seconds","30 seconds–2 minutes","Over 2 minutes"],"Witnesses":["Single witness","Multiple witnesses"],"Sounds":["Rustling vegetation","Silence","Voice"],"Region":null
+};
+for(const [key,opts] of Object.entries(fields)){const l=el("label",key,$("questions"));const n=el(opts?"select":"input",undefined,l);n.name=key;if(opts){for(const v of ["Unknown",...opts])el("option",v,n).value=v}else n.placeholder="e.g. Mississippi, USA"}
+const observationOnly=new Set(["Lighting","Distance","Duration","Witnesses","Sounds","Region","Movement"]);
+function assess(answers){
+ const specified=Object.entries(answers).filter(([k,v])=>v&&v!=="Unknown");
+ const characteristics=specified.filter(([k])=>!observationOnly.has(k));
+ const matches=all.map(e=>{
+ const hits=characteristics.filter(([k,v])=>e.matchTags?.includes(v)||searchIndex.get(e.id).includes(normalize(v))).map(([k,v])=>({field:k,value:v}));
+ return {id:e.id,name:e.name,community:e.community,hits,draft:!!e.draft};
+ }).filter(e=>e.hits.length).sort((a,b)=>b.hits.length-a.hits.length||a.name.localeCompare(b.name)).slice(0,8);
+ const ordinary=["Check whether a person, animal, moving foliage or an object could account for the report."];
+ if(answers.Lighting==="Flashlight only"||answers.Lighting==="Complete darkness"||answers.Lighting==="Dusk")ordinary.push("Low light, narrow flashlight beams, shadows, adaptation and contrast can hide important detail.");
+ if(answers.Distance==="50–100 feet"||answers.Distance==="Over 100 feet")ordinary.push("Distance makes height, eye detail and body shape estimates uncertain; measure the location in daylight.");
+ if(answers["Reaction to light"]==="Disappeared")ordinary.push("Consider movement beyond the beam, a change in viewing angle, concealment or a shadow no longer cast by the light.");
+ if(answers.Sounds==="Rustling vegetation"||answers.Environment==="Forest")ordinary.push("Wind, wildlife, brush movement or a person moving through vegetation can create rustling.");
+ if(answers.Witnesses==="Multiple witnesses")ordinary.push("Collect independent statements before witnesses discuss details. Agreement is relevant but does not verify a supernatural cause.");
+ return {answers,matches,ordinary,assessment:"Unconfirmed. Folklore overlaps are not probabilities or proof of a supernatural presence.",characteristics:characteristics.length};
+}
+let current=null;
+function renderReport(c){
+ const box=$("report");box.replaceChildren();const p=el("article",undefined,box,"report-block");el("h2","Investigation report",p);
+ const list=el("p",Object.entries(c.answers).filter(([,v])=>v&&v!=="Unknown").map(([k,v])=>k+": "+v).join(" · ")||"No characteristics specified.",p,"muted");
+ el("h3","Folklore correlations",p);
+ if(!c.matches.length)el("p","No indexed matches for the reported characteristics.",p);
+ for(const e of c.matches){const row=el("div",undefined,p,"match-item");const b=el("button",e.name,row);b.onclick=()=>openEntry(e.id,true);el("small",e.community+" · "+(e.draft?"Preliminary profile":"Source-labelled record"),row);el("p",e.hits.map(h=>h.field+": "+h.value).join(" · "),row)}
+ el("p","Matches are keyword and prototype-tag overlaps, not calibrated risk scores or verified identifications.",p,"muted");
+ el("h3","Ordinary explanations",p);for(const s of c.ordinary)el("p",s,p);
+ el("h3","Evidence assessment",p);el("p",c.assessment,p);
+ if(c.notes)el("p","Witness notes: "+c.notes,p);
+}
+$("match").onclick=()=>{const answers=Object.fromEntries(new FormData($("questions")));const results=assess(answers);current={id:Date.now().toString(36),date:new Date().toISOString(),notes:$("notes").value,...results};renderReport(current);$("save").disabled=false;$("print").disabled=false;$("case-status").textContent=""};
+const key="spirit-atlas-cases-v1";
+function read(){try{const saved=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(saved)?saved:[]}catch{return []}}
+function write(v){localStorage.setItem(key,JSON.stringify(v))}
+$("save").onclick=()=>{if(!current)return;try{current.notes=$("notes").value;const all=read().filter(c=>c.id!==current.id);all.push(current);write(all);text("case-status","Saved on this device.")}catch{ text("case-status","Storage unavailable; print the report or use another browser.")}};
+$("print").onclick=()=>{if(current){current.notes=$("notes").value;renderReport(current);window.print()}};
+function renderCases(){const root=$("case-list");root.replaceChildren();const cases=read();if(!cases.length){el("div","No saved cases on this device.",root,"empty-state");return}for(const c of cases.slice().reverse()){const card=el("article",undefined,root);el("h2","Case "+c.id,card);el("p",new Date(c.date).toLocaleString(),card,"muted");el("p",c.assessment,card);el("p",c.notes||"No witness notes.",card);
+ const open=el("button","Open report",card);open.onclick=()=>{current=c;show("identify");$("notes").value=c.notes||"";for(const [k,v] of Object.entries(c.answers||{}))if($("questions").elements.namedItem(k))$("questions").elements.namedItem(k).value=v;renderReport(c);$("save").disabled=false;$("print").disabled=false};
+ const del=el("button","Delete local case",card);del.onclick=()=>{if(confirm("Delete this case from this device?")){try{write(read().filter(x=>x.id!==c.id));renderCases()}catch{alert("Could not delete the case.")}}}}}
+$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(read(),null,2)],{type:"application/json"}));const a=el("a");a.href=url;a.download="spirit-atlas-cases.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+text("entry-total",String(records.length));text("art-total",String(records.filter(e=>e.image).length));
+browse();show(location.hash.slice(1)||"archive");
+})();
