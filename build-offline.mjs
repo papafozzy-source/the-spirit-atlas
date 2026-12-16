@@ -6,7 +6,7 @@ const read=name=>fs.readFileSync(path.join(root,name),"utf8");
 const c={window:{}};
 vm.runInNewContext(read("data.js"),c);
 const entries=c.window.ATLAS_RECORDS;
-if(entries.length!==253||new Set(entries.map(e=>e.id)).size!==253)throw Error("Incomplete archive");
+if(entries.length!==255||new Set(entries.map(e=>e.id)).size!==255)throw Error("Incomplete archive");
 for(const e of entries){
  if(!e.image)continue;
  const bytes=fs.readFileSync(path.join(root,e.image.src));

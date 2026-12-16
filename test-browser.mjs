@@ -19,14 +19,14 @@ try{
   await page.locator("#entity-image").waitFor({state:"visible"});
   await page.locator("#search").fill("");
   await page.locator("#category").selectOption("Cryptids");
-  assert.match(await page.locator("#count").innerText(),/^9 \/ 258$/);
+  assert.match(await page.locator("#count").innerText(),/^9 \/ 260$/);
   await page.locator("#search").fill("Sasquatch");
   await page.getByRole("button",{name:"Go",exact:true}).click();
   assert.equal(await page.locator("#entity-name").innerText(),"Bigfoot / Sasquatch");
   await page.locator("#entity-image").waitFor({state:"visible"});
   await page.locator("#category").selectOption("Indigenous North America");
   await page.locator("#search").fill("Choctaw");
-  assert.match(await page.locator("#count").innerText(),/^3 \/ 258$/);
+  assert.match(await page.locator("#count").innerText(),/^5 \/ 260$/);
   await page.getByRole("button",{name:"Go",exact:true}).click();
   await page.locator("#entity-image").waitFor({state:"visible"});
   await page.getByRole("button",{name:"Identify",exact:true}).click();

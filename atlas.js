@@ -16,7 +16,7 @@ const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==u
 const byId=id=>all.find(r=>r.id===id);
 const text=(id,value)=>{$(id).textContent=value||"Not indexed"};
 const normalize=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const searchText=e=>normalize([e.name,e.community,e.category,e.beingType,e.appearance,e.attributedRole,e.sourceContext,...(e.aliases||[]),...(e.regionAliases||[]),...(e.comparisonTags||[])].join(" "));
+const searchText=e=>normalize([e.name,e.community,e.category,e.beingType,e.appearance,e.attributedRole,e.sourceContext,...(e.aliases||[]),...(e.searchTerms||[]),...(e.regionAliases||[]),...(e.comparisonTags||[])].join(" "));
 const searchIndex=new Map(all.map(e=>[e.id,searchText(e)]));
 let selected=byId("odin")||all[0],shown=[],view="archive";
 function show(name){
