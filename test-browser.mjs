@@ -17,6 +17,18 @@ try{
   await page.getByRole("button",{name:"Go",exact:true}).click();
   assert.equal(await page.locator("#entity-name").innerText(),"Jesus Christ");
   await page.locator("#entity-image").waitFor({state:"visible"});
+  await page.locator("#search").fill("");
+  await page.locator("#category").selectOption("Cryptids");
+  assert.match(await page.locator("#count").innerText(),/^9 \/ 258$/);
+  await page.locator("#search").fill("Sasquatch");
+  await page.getByRole("button",{name:"Go",exact:true}).click();
+  assert.equal(await page.locator("#entity-name").innerText(),"Bigfoot / Sasquatch");
+  await page.locator("#entity-image").waitFor({state:"visible"});
+  await page.locator("#category").selectOption("Indigenous North America");
+  await page.locator("#search").fill("Choctaw");
+  assert.match(await page.locator("#count").innerText(),/^3 \/ 258$/);
+  await page.getByRole("button",{name:"Go",exact:true}).click();
+  await page.locator("#entity-image").waitFor({state:"visible"});
   await page.getByRole("button",{name:"Identify",exact:true}).click();
   await page.getByLabel("Appearance",{exact:true}).selectOption("Shadow figure");
   await page.getByLabel("Environment",{exact:true}).selectOption("Forest");

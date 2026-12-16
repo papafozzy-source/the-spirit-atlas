@@ -2,13 +2,16 @@
 An independent field archive of folklore, mythology, religion and reported encounters.
 
 ## Field reference edition
-Original dark field-terminal interface with brass and muted green accents; no decorative occult symbols. The archive includes 234 source-labelled records imported from the public PICB Spirit Atlas and 31 source-attributed WebP illustrations. Six inherited prototype folklore profiles are clearly marked as preliminary and are not included in the source-labelled count.
+Original dark field-terminal interface with brass and muted green accents; no decorative occult symbols. The archive includes 253 source-labelled records (234 inherited from the public PICB Spirit Atlas plus 19 new) and 50 embedded WebP illustrations (31 inherited, 19 original AI-generated illustrations). Five inherited prototype folklore profiles are clearly marked as preliminary and are not included in the source-labelled count.
 
 - Search by names, aliases, traditions and appearance.
 - Browse record illustrations and sources, and compare references side by side.
 - Generate a folklore correlation report with ordinary explanations and an unconfirmed evidence assessment.
 - Save private notes locally, export case files and print reports.
 - No paid AI dependency, login or backend required.
+
+## Cryptid and Native American expansion
+Nine cryptids and ten nation-specific Native American records were added. New cryptid artwork depicts reported descriptions as artistic interpretations, not photographs or evidence. Native American artwork depicts landscapes, flora, or material context rather than inventing likenesses of sacred beings; these are artistic interpretations, not documentary images or tribal endorsements. Cultural perspectives are attributed separately and linked to publicly shared sources. The original public PICB Atlas is unchanged.
 
 ## Local edition
 For a phone or Android content-file viewer, run `node build-offline.mjs` to create a single `Spirit_Atlas_Offline.html` containing all reference data, CSS, scripts, and illustrations; open that HTML directly without extraction. On a desktop, you can also download the repository ZIP, extract it, and open `index.html`. The reference dataset and artwork are included, so they work offline. Linked external sources require internet access. Browser-local case storage varies by browser; export important reports and backups. No cloud synchronization or attachment storage in this edition.

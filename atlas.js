@@ -8,7 +8,7 @@ const drafts=[
 {id:"sasquatch",name:"Sasquatch",community:"North American cryptozoology",category:"Folklore prototypes",beingType:"cryptid",appearance:"Alleged large hairy woodland humanoid.",attributedRole:"Subject of unverified sightings and stories.",matchTags:["Forest","Humanlike","Over 7 feet"],draft:true},
 {id:"kodama",name:"Kodama",community:"Japanese folklore",category:"Folklore prototypes",beingType:"tree spirit",appearance:"Depictions vary.",attributedRole:"Associated with trees.",matchTags:["Forest"],draft:true},
 {id:"la-llorona",name:"La Llorona",community:"Latin American folklore",category:"Folklore prototypes",beingType:"legendary apparition",appearance:"Legendary weeping woman.",attributedRole:"Associated with water in many tellings.",matchTags:["Humanlike","Water","Crying"],draft:true}
-].map(e=>({...e,aliases:[],comparisonTags:[],sources:[],comparisons:[],sourceContext:"Imported from the earlier standalone prototype. Detailed references and cultural review are pending.",interpretiveNote:"Preliminary folklore profile, not a verified observation."}));
+].filter(e=>!records.some(r=>r.id===e.id)).map(e=>({...e,aliases:[],comparisonTags:[],sources:[],comparisons:[],sourceContext:"Imported from the earlier standalone prototype. Detailed references and cultural review are pending.",interpretiveNote:"Preliminary folklore profile, not a verified observation."}));
 const all=[...records,...drafts].sort((a,b)=>a.name.localeCompare(b.name));
 const numbered=new Map(all.map((e,i)=>[e.id,String(i+1).padStart(3,"0")]));
 const $=id=>document.getElementById(id);
@@ -16,7 +16,7 @@ const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==u
 const byId=id=>all.find(r=>r.id===id);
 const text=(id,value)=>{$(id).textContent=value||"Not indexed"};
 const normalize=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const searchText=e=>normalize([e.name,e.community,e.category,e.beingType,e.appearance,e.attributedRole,e.sourceContext,...(e.aliases||[]),...(e.comparisonTags||[])].join(" "));
+const searchText=e=>normalize([e.name,e.community,e.category,e.beingType,e.appearance,e.attributedRole,e.sourceContext,...(e.aliases||[]),...(e.regionAliases||[]),...(e.comparisonTags||[])].join(" "));
 const searchIndex=new Map(all.map(e=>[e.id,searchText(e)]));
 let selected=byId("odin")||all[0],shown=[],view="archive";
 function show(name){
@@ -41,7 +41,7 @@ function updateSelection(scroll=false){
  text("entity-tradition",e.community);text("entity-kind",e.beingType);text("entity-aliases",e.aliases?.join(" · ")||"None indexed");
  text("entity-appearance",e.appearance);text("entity-role",e.attributedRole);text("entity-context",e.sourceContext);
  text("entity-note",e.interpretiveNote);text("theology-label",e.christianClassification?.label||"Not yet reviewed");text("theology-text",e.christianClassification?.explanation||"No theological interpretation has been indexed.");
- text("entity-evidence",e.draft?"Preliminary folklore profile · Sources pending":"Source-labelled cultural or religious account · Not verified as a supernatural being");
+ text("entity-evidence",e.evidenceStatus||(e.draft?"Preliminary folklore profile · Sources pending":"Source-labelled cultural or religious account · Not verified as a supernatural being"));
  const img=$("entity-image"),empty=$("image-empty"),source=$("art-source");img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src");empty.hidden=false;
  source.hidden=true;source.removeAttribute("href");text("art-caption",e.image?.caption||"Illustration pending");
  $("art-credit").textContent=e.image?[e.image.credit,e.image.license].filter(Boolean).join(" · "):"";
@@ -77,7 +77,7 @@ $("previous").onclick=()=>step(-1);$("next").onclick=()=>step(1);
 $("compare-current").onclick=()=>{$("first").value=selected.id;if($("second").value===selected.id)$("second").value=all.find(e=>e.id!==selected.id).id;show("compare")};
 function compare(){
  const root=$("comparison");root.replaceChildren();
- for(const id of ["first","second"]){const e=byId($(id).value);if(!e)continue;const card=el("article",undefined,root,"comparison-card");el("h2",e.name,card);el("p",e.community,card,"muted");if(e.image){const image=el("img",undefined,card);image.src=artPath(e);image.alt=e.image.alt||e.name;el("p",[e.image.credit,e.image.license].join(" · "),card,"muted");safeLink(card,"Artwork source",e.image.sourceUrl)}
+ for(const id of ["first","second"]){const e=byId($(id).value);if(!e)continue;const card=el("article",undefined,root,"comparison-card");el("h2",e.name,card);el("p",e.community,card,"muted");if(e.evidenceStatus)el("p",e.evidenceStatus,card,"muted");if(e.image){const image=el("img",undefined,card);image.src=artPath(e);image.alt=e.image.alt||e.name;el("p",[e.image.credit,e.image.license].join(" · "),card,"muted");safeLink(card,"Artwork source",e.image.sourceUrl)}
  for(const [label,value] of [["Appearance",e.appearance],["Traditional role",e.attributedRole],["Themes",e.comparisonTags?.join(", ")]]){el("strong",label,card);el("p",value||"Not indexed",card)}
  el("p",e.draft?"Preliminary folklore profile; source review pending.":"Source-labelled account, not verified evidence.",card,"muted")}
 }
