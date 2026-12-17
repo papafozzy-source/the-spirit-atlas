@@ -10,14 +10,18 @@ const drafts=[
 {id:"kodama",name:"Kodama",community:"Japanese folklore",category:"Folklore prototypes",beingType:"tree spirit",appearance:"Depictions vary.",attributedRole:"Associated with trees.",matchTags:["Forest"],draft:true},
 {id:"la-llorona",name:"La Llorona",community:"Latin American folklore",category:"Folklore prototypes",beingType:"legendary apparition",appearance:"Legendary weeping woman.",attributedRole:"Associated with water in many tellings.",matchTags:["Humanlike","Water","Crying"],draft:true}
 ].filter(e=>!records.some(r=>r.id===e.id)).map(e=>({...e,aliases:[],comparisonTags:[],sources:[],comparisons:[],sourceContext:"Imported from the earlier standalone prototype. Detailed references and cultural review are pending.",interpretiveNote:"Preliminary folklore profile, not a verified observation."}));
-const all=[...records,...drafts,...fieldClasses].sort((a,b)=>a.name.localeCompare(b.name));
+const catalog=window.ATLAS_CATALOG||[];
+for(const e of [...records,...drafts,...fieldClasses]){
+ e.kind=e.fieldClass?"Field classifications":e.category==="Cryptids"?"Cryptids":e.draft?"Preliminary profiles":/angel/i.test(e.category)?"Angels":/grimoire|demons/i.test(e.category)||/demon/i.test(e.beingType)?"Demonology":"Deities & traditions";
+}
+const all=[...records,...drafts,...fieldClasses,...catalog].sort((a,b)=>a.name.localeCompare(b.name));
 const numbered=new Map(all.map((e,i)=>[e.id,String(i+1).padStart(3,"0")]));
 const $=id=>document.getElementById(id);
 const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;if(parent)parent.append(n);return n};
 const byId=id=>all.find(r=>r.id===id);
 const text=(id,value)=>{$(id).textContent=value||"Not indexed"};
 const normalize=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const searchText=e=>normalize([e.name,e.community,e.category,e.beingType,e.appearance,e.attributedRole,e.sourceContext,...(e.aliases||[]),...(e.searchTerms||[]),...(e.regionAliases||[]),...(e.comparisonTags||[])].join(" "));
+const searchText=e=>normalize([e.name,e.community,e.category,e.beingType,e.appearance,e.attributedRole,e.world?e.kind:e.sourceContext,...(e.aliases||[]),...(e.searchTerms||[]),...(e.regionAliases||[]),...(e.comparisonTags||[])].join(" "));
 const searchIndex=new Map(all.map(e=>[e.id,searchText(e)]));
 let selected=byId("odin")||all[0],shown=[],view="archive";
 function show(name){
@@ -37,12 +41,18 @@ const artPath=e=>e.image?.src||"";
 function updateSelection(scroll=false){
  if(!selected)return;
  const e=selected;
- text("entity-type",e.fieldClass?"FIELD CLASSIFICATION":e.draft?"PROTOTYPE RECORD":"SOURCE-LABELLED REFERENCE");
+ text("entity-type",e.world?(e.brief?"INDEX ENTRY · REVIEW PENDING":e.kind.toUpperCase()):e.fieldClass?"FIELD CLASSIFICATION":e.draft?"PROTOTYPE RECORD":"SOURCE-LABELLED REFERENCE");
  text("entity-name",e.name);text("entity-category",e.category);text("entity-id","ATLAS / "+numbered.get(e.id));
  text("entity-tradition",e.community);text("entity-kind",e.beingType);text("entity-aliases",e.aliases?.join(" · ")||"None indexed");
  text("entity-appearance",e.appearance);text("entity-role",e.attributedRole);text("entity-context",e.sourceContext);
  text("entity-note",e.interpretiveNote);text("theology-label",e.christianClassification?.label||"Not yet reviewed");text("theology-text",e.christianClassification?.explanation||"No theological interpretation has been indexed.");
  text("entity-evidence",e.evidenceStatus||(e.draft?"Preliminary folklore profile · Sources pending":"Source-labelled cultural or religious account · Not verified as a supernatural being"));
+ document.querySelector(".specimen").hidden=!!e.world&&!e.image;
+ document.querySelector(".entity-overview").style.gridTemplateColumns=e.world&&!e.image?"minmax(0,1fr)":"";
+ $("entity-appearance").parentElement.hidden=!e.appearance;
+ $("entity-role").parentElement.hidden=!e.attributedRole;
+ $("theology-label").closest("details").hidden=!!e.world;
+ $("sources").closest("details").open=!!e.world;
  const img=$("entity-image"),empty=$("image-empty"),source=$("art-source");img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src");empty.hidden=false;
  source.hidden=true;source.removeAttribute("href");text("art-caption",e.image?.caption||"Illustration pending");
  $("art-credit").textContent=e.image?[e.image.credit,e.image.license].filter(Boolean).join(" · "):"";
@@ -53,33 +63,50 @@ function updateSelection(scroll=false){
  for(const b of $("entries").children)b.setAttribute("aria-current",String(b.dataset.id===e.id));
  if(scroll)$("entity-panel").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function openEntry(id,scroll){const r=byId(id);if(!r)return;selected=r;if(view!=="archive")show("archive");updateSelection(scroll)}
+function openEntry(id,scroll){const r=byId(id);if(!r)return;selected=r;if(view!=="archive")show("archive");if(!shown.includes(r)){$("category").value="";$("collection").value="";$("search").value="";categories();browse()}updateSelection(scroll)}
 function rank(e,q){const n=normalize(e.name),a=(e.aliases||[]).map(normalize);return n===q||a.includes(q)?3:n.startsWith(q)||a.some(v=>v.startsWith(q))?2:n.includes(q)?1:0}
 function browse({selectFirst=false}={}){
  const q=normalize($("search").value.trim()),cat=$("category").value;
- shown=all.filter(e=>(!cat||e.category===cat)&&(!q||searchIndex.get(e.id).includes(q))).sort((a,b)=>rank(b,q)-rank(a,q)||a.name.localeCompare(b.name));
+ const collection=$("collection").value;shown=all.filter(e=>(!collection||e.kind===collection)&&(!cat||e.category===cat)&&(!q||searchIndex.get(e.id).includes(q))).sort((a,b)=>rank(b,q)-rank(a,q)||a.name.localeCompare(b.name));
  text("count",shown.length+" / "+all.length);
  const root=$("entries");root.replaceChildren();if(!shown.length){el("p","No matching entities.",root,"muted");return}
  if(selectFirst||!shown.some(e=>e.id===selected?.id))selected=shown[0];
- for(const e of shown){const b=el("button",undefined,root,"catalog-entry");b.type="button";b.dataset.id=e.id;b.setAttribute("aria-current",String(e.id===selected?.id));
+ let drawn=0;
+ function more(){
+  root.querySelector(".load-more")?.remove();
+  for(const e of shown.slice(drawn,drawn+80)){const b=el("button",undefined,root,"catalog-entry");b.type="button";b.dataset.id=e.id;b.setAttribute("aria-current",String(e.id===selected?.id));
   if(e.image){const im=el("img",undefined,b,"entry-thumb");im.src=artPath(e);im.alt="";im.loading="lazy";im.onerror=()=>{im.remove();const n=el("span",numbered.get(e.id),undefined,"entry-thumb entry-num");b.prepend(n)}}else el("span",numbered.get(e.id),b,"entry-thumb entry-num");
   const span=el("span",undefined,b,"entry-text");el("strong",e.name,span);el("small",e.community,span);b.onclick=()=>openEntry(e.id,innerWidth<621)}
+ drawn+=80;
+ if(drawn<shown.length){const next=el("button","Show more · "+(shown.length-drawn)+" remaining",root,"load-more");next.type="button";next.onclick=more}
+ }
+ more();
  updateSelection();
  if(selectFirst)$("entity-panel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("search").addEventListener("input",()=>browse());
 $("category").addEventListener("change",()=>browse());
 $("search-form").addEventListener("submit",e=>{e.preventDefault();$("search").blur();browse({selectFirst:true})});
-for(const c of [...new Set(all.map(e=>e.category))].sort())el("option",c,$("category")).value=c;
-for(const e of all)for(const id of ["first","second"])el("option",e.name,$(id)).value=e.id;
-$("first").value="odin";$("second").value="zeus";
+for(const c of [...new Set(all.map(e=>e.kind))].sort())el("option",c,$("collection")).value=c;
+function categories(){
+ const selectedKind=$("collection").value;
+ $("category").replaceChildren(new Option("All traditions and categories",""));
+ for(const c of [...new Set(all.filter(e=>!selectedKind||e.kind===selectedKind).map(e=>e.category))].sort())el("option",c,$("category")).value=c;
+}
+categories();$("collection").onchange=()=>{categories();browse()};
+let compareReady=false;
+function prepareCompare(){if(compareReady)return;compareReady=true;
+ const fragment=document.createDocumentFragment();for(const e of all)el("option",e.name,fragment).value=e.id;
+ $("first").append(fragment.cloneNode(true));$("second").append(fragment);
+$("first").value="odin";$("second").value="zeus";}
 function step(delta){const list=shown.length?shown:all;const i=list.findIndex(e=>e.id===selected?.id);openEntry(list[(i+delta+list.length)%list.length].id,false)}
 $("previous").onclick=()=>step(-1);$("next").onclick=()=>step(1);
-$("compare-current").onclick=()=>{$("first").value=selected.id;if($("second").value===selected.id)$("second").value=all.find(e=>e.id!==selected.id).id;show("compare")};
-function compare(){
+$("compare-current").onclick=()=>{prepareCompare();$("first").value=selected.id;if($("second").value===selected.id)$("second").value=all.find(e=>e.id!==selected.id).id;show("compare")};
+function compare(){prepareCompare();
  const root=$("comparison");root.replaceChildren();
  for(const id of ["first","second"]){const e=byId($(id).value);if(!e)continue;const card=el("article",undefined,root,"comparison-card");el("h2",e.name,card);el("p",e.community,card,"muted");if(e.evidenceStatus)el("p",e.evidenceStatus,card,"muted");if(e.image){const image=el("img",undefined,card);image.src=artPath(e);image.alt=e.image.alt||e.name;el("p",[e.image.credit,e.image.license].join(" · "),card,"muted");safeLink(card,"Artwork source",e.image.sourceUrl)}
  for(const [label,value] of [["Appearance",e.appearance],["Traditional role",e.attributedRole],["Themes",e.comparisonTags?.join(", ")]]){el("strong",label,card);el("p",value||"Not indexed",card)}
+ if(e.world){for(const ref of e.sources)safeLink(card,ref.title,ref.url);continue}
  el("p",e.fieldClass?"Working field classification; not verified evidence.":e.draft?"Preliminary folklore profile; source review pending.":"Source-labelled account, not verified evidence.",card,"muted")}
 }
 $("first").onchange=compare;$("second").onchange=compare;
@@ -91,7 +118,7 @@ const observationOnly=new Set(["Lighting","Distance","Duration","Witnesses","Sou
 function assess(answers){
  const specified=Object.entries(answers).filter(([k,v])=>v&&v!=="Unknown");
  const characteristics=specified.filter(([k])=>!observationOnly.has(k));
- const matches=all.filter(e=>!e.fieldClass).map(e=>{
+ const matches=all.filter(e=>!e.fieldClass&&!e.referenceOnly).map(e=>{
  const hits=characteristics.filter(([k,v])=>e.matchTags?.includes(v)||searchIndex.get(e.id).includes(normalize(v))).map(([k,v])=>({field:k,value:v}));
  return {id:e.id,name:e.name,community:e.community,hits,draft:!!e.draft};
  }).filter(e=>e.hits.length).sort((a,b)=>b.hits.length-a.hits.length||a.name.localeCompare(b.name)).slice(0,8);
@@ -132,6 +159,6 @@ function renderCases(){const root=$("case-list");root.replaceChildren();const ca
  const open=el("button","Open report",card);open.onclick=()=>{current=c;show("identify");$("notes").value=c.notes||"";for(const [k,v] of Object.entries(c.answers||{}))if($("questions").elements.namedItem(k))$("questions").elements.namedItem(k).value=v;renderReport(c);$("save").disabled=false;$("print").disabled=false};
  const del=el("button","Delete local case",card);del.onclick=()=>{if(confirm("Delete this case from this device?")){try{write(read().filter(x=>x.id!==c.id));renderCases()}catch{alert("Could not delete the case.")}}}}}
 $("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(read(),null,2)],{type:"application/json"}));const a=el("a");a.href=url;a.download="spirit-atlas-cases.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-if(!records.length){text("count","Reference data did not load");return;}text("entry-total",String(records.length));text("art-total",String(all.filter(e=>e.image).length));
+if(!records.length){text("count","Reference data did not load");return;}text("entry-total",String(all.length));text("art-total",String(all.filter(e=>e.image).length));
 browse();show(location.hash.slice(1)||"archive");
 })();

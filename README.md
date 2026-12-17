@@ -24,3 +24,11 @@ This repository is the standalone source. The existing PICB Atlas remains indepe
 
 ## Evidence and sources
 Folklore text and tag overlaps are not probabilities and cannot establish that an encounter was supernatural. Source labels distinguish religious and cultural accounts from PICB Christian theological interpretation; image captions provide attribution and licence. Do not add private curriculum, accounts, credentials or investigation files to this public repository.
+
+## World index
+
+The archive now contains 5,055 records including the original 276 and 4,779 additions. The additions include 83 expanded descriptions and 4,696 provisional index records. Counts include classifications, variants, cases and fictional characters. Coverage is open-ended. A catalog listing does not establish that a being exists or that different traditions agree.
+
+Use Collection to narrow the archive, then filter by category or search names and aliases. Brief records, fiction and hoaxes from the index are excluded from identification matches. The six world data files load in order before world.js, which supplies stable IDs, source links and collection labels. Preserve source numbers when extending the index.
+
+Wikipedia contributors are credited per linked article in world.js. Wikipedia-derived index metadata is adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Article histories identify contributors. Names were extracted, filtered, grouped, and supplemented with search terms and short descriptions. Check the linked references before relying on any classification. Literary sources from Project Gutenberg are linked separately.

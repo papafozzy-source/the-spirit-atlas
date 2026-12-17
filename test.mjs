@@ -38,3 +38,18 @@ assert.match(html,/id="entity-image"[^>]*loading="eager"/);
 assert.match(js,/img.loading="eager"/);
 assert.match(js,/Evidence assessment/);
 console.log('255 source-labelled entries, 16 field classifications, 84 local images, offline asset checks passed.');
+
+for(const file of ['world-1','world-2','world-3','world-4','world-5','world-6','world']){
+ assert.ok(html.includes('src="'+file+'.js"'));
+ vm.runInNewContext(fs.readFileSync(file+'.js','utf8'),c);
+}
+const world=c.window.ATLAS_CATALOG;
+assert.equal(world.length,4779);
+assert.equal(new Set([...all,...classes,...world].map(e=>e.id)).size,271+world.length);
+for(const e of world){
+ assert.ok(e.name&&e.kind&&e.sources[0].url.startsWith('https://'),e.name);
+ if(e.brief||['Fiction','Hoaxes & tall tales'].includes(e.kind))assert.ok(e.referenceOnly,e.name);
+}
+assert.equal(world.find(e=>e.name==='Cthulhu').kind,'Fiction');
+assert.ok(world.find(e=>e.name==='Ghost').aliases.includes('Spectre'));
+console.log('World index checks passed.');

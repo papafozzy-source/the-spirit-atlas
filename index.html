@@ -9,6 +9,13 @@
 <link rel="stylesheet" href="atlas.css">
 <script defer src="data.js"></script>
 <script defer src="atlas-additions.js"></script>
+<script defer src="world-1.js"></script>
+<script defer src="world-2.js"></script>
+<script defer src="world-3.js"></script>
+<script defer src="world-4.js"></script>
+<script defer src="world-5.js"></script>
+<script defer src="world-6.js"></script>
+<script defer src="world.js"></script>
 <script defer src="atlas.js"></script>
 </head>
 <body>
@@ -31,14 +38,15 @@
 <main id="workspace">
   <section id="view-archive" class="view">
     <div class="page-intro">
-      <div><p class="eyebrow">THE KNOWN & THE UNEXPLAINED</p><h1>Entity archive</h1><p>Explore the figures, traditions and stories of the unseen.</p></div>
-      <div class="archive-stats"><div><strong id="entry-total">255</strong><span>source-labelled</span></div><div><strong id="art-total">84</strong><span>illustrated</span></div></div>
+      <div><p class="eyebrow">THE KNOWN & THE UNEXPLAINED</p><h1>Entity archive</h1><p>Search names, aliases, places and stories. Index entries link to sources for further reading.</p></div>
+      <div class="archive-stats"><div><strong id="entry-total">—</strong><span>archive entries</span></div><div><strong id="art-total">84</strong><span>illustrated</span></div></div>
     </div>
     <div class="field-device">
       <aside class="catalog" aria-label="Entity index">
         <div class="catalog-head"><h2>Archive index</h2><span id="count" role="status">Loading…</span></div>
         <form id="search-form" class="search-form"><label class="sr" for="search">Search entities</label><input id="search" type="search" placeholder="Name, tradition, appearance…" autocomplete="off"><button type="submit">Go</button></form>
-        <label class="filter-label" for="category">Tradition</label><select id="category"><option value="">All traditions</option></select>
+        <label class="filter-label" for="collection">Collection</label><select id="collection"><option value="">All collections</option></select>
+        <label class="filter-label" for="category">Tradition or category</label><select id="category"><option value="">All traditions</option></select>
         <div id="entries" class="entries"></div>
       </aside>
       <article class="entity-panel" id="entity-panel" aria-labelledby="entity-name">

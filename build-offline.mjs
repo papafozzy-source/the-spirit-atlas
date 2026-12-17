@@ -6,6 +6,7 @@ const read=name=>fs.readFileSync(path.join(root,name),"utf8");
 const c={window:{}};
 vm.runInNewContext(read("data.js"),c);
 vm.runInNewContext(read("atlas-additions.js"),c);
+const worldFiles=["world-1.js","world-2.js","world-3.js","world-4.js","world-5.js","world-6.js","world.js"];
 const entries=c.window.ATLAS_RECORDS.map(e=>({...e,image:e.image||c.window.ATLAS_IMAGE_ADDITIONS?.[e.id]||null}));
 const fieldClasses=c.window.ATLAS_FIELD_CLASSES||[];
 if(entries.length!==255||new Set(entries.map(e=>e.id)).size!==255)throw Error("Incomplete archive");
@@ -17,8 +18,8 @@ for(const e of [...entries,...fieldClasses]){
  delete e.image.thumb;
 }
 const data="window.ATLAS_RECORDS="+JSON.stringify(entries).replace(/</g,"\\u003c")+";\nwindow.ATLAS_FIELD_CLASSES="+JSON.stringify(fieldClasses).replace(/</g,"\\u003c")+";";
-let html=read("index.html").replace('<link rel="stylesheet" href="atlas.css">',"<style>\n"+read("atlas.css")+"\n</style>").replace('<script defer src="data.js"></script>\n<script defer src="atlas-additions.js"></script>\n<script defer src="atlas.js"></script>',"");
-html=html.replace("</body>","<script>\n"+data+"\n</script>\n<script>\n"+read("atlas.js").replace(/<\/script/gi,"<\\/script")+"\n</script>\n</body>");
+let html=read("index.html").replace('<link rel="stylesheet" href="atlas.css">',"<style>\n"+read("atlas.css")+"\n</style>").replace(/<script defer src="(?:data|atlas-additions|world(?:-\d+)?|atlas)\.js"><\/script>/g,"");
+html=html.replace("</body>","<script>\n"+data+"\n"+worldFiles.map(read).join("\n").replace(/<\/script/gi,"<\\\\/script")+"\n</script>\n<script>\n"+read("atlas.js").replace(/<\/script/gi,"<\\/script")+"\n</script>\n</body>");
 const out=process.argv[2]||"Spirit_Atlas_Offline.html";
 fs.writeFileSync(out,html);
 console.log("Wrote "+out+" ("+entries.length+" entries, "+[...entries,...fieldClasses].filter(e=>e.image).length+" embedded images)");

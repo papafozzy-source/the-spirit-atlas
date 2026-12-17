@@ -13,20 +13,25 @@ try{
   assert.equal(await page.locator("#entity-name").innerText(),"Odin");
   assert.ok(await page.locator("#entity-image").evaluate(e=>e.complete&&e.naturalWidth>0));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"horizontal overflow");
+  for(const [term,name] of [["Spectre","Ghost"],["Chatawa Monster","Chatawa Monster"],["Cthulhu","Cthulhu"],["Murugan","Kartikeya"]]){
+    await page.locator("#search").fill(term);
+    await page.getByRole("button",{name:"Go",exact:true}).click();
+    assert.equal(await page.locator("#entity-name").innerText(),name);
+  }
   await page.locator("#search").fill("Jesus");
   await page.getByRole("button",{name:"Go",exact:true}).click();
   assert.equal(await page.locator("#entity-name").innerText(),"Jesus Christ");
   await page.locator("#entity-image").waitFor({state:"visible"});
   await page.locator("#search").fill("");
   await page.locator("#category").selectOption("Cryptids");
-  assert.match(await page.locator("#count").innerText(),/^9 \/ 276$/);
+  assert.match(await page.locator("#count").innerText(),/^65 \/ 5055$/);
   await page.locator("#search").fill("Sasquatch");
   await page.getByRole("button",{name:"Go",exact:true}).click();
   assert.equal(await page.locator("#entity-name").innerText(),"Bigfoot / Sasquatch");
   await page.locator("#entity-image").waitFor({state:"visible"});
   await page.locator("#category").selectOption("Indigenous North America");
   await page.locator("#search").fill("Choctaw");
-  assert.match(await page.locator("#count").innerText(),/^5 \/ 276$/);
+  assert.match(await page.locator("#count").innerText(),/^5 \/ 5055$/);
   await page.getByRole("button",{name:"Go",exact:true}).click();
   await page.locator("#entity-image").waitFor({state:"visible"});
   await page.locator("#category").selectOption("Paranormal classifications");
