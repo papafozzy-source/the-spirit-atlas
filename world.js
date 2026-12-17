@@ -295,15 +295,16 @@ const refs={
  ]
 };
 const idFor=(name,src)=>"world-"+src+"-"+Array.from(name.normalize("NFC")).map(c=>/[A-Za-z0-9]/.test(c)?c.toLowerCase():"-"+c.codePointAt(0).toString(16)+"-").join("");
-window.ATLAS_CATALOG=(window.ATLAS_WORLD||[]).map(([src,name,category,community,beingType,aliases,comparisonTags,profile])=>{
+window.ATLAS_CATALOG=(window.ATLAS_WORLD||[]).map(([src,name,category,community,beingType,aliases,comparisonTags,profile,artAlt])=>{
  const fiction=/fiction/i.test(category),hoax=category==="Hoaxes & tall tales";
  const kind=fiction?"Fiction":hoax?"Hoaxes & tall tales":category==="Cryptids"?"Cryptids":src>=150&&category!=="Religion & philosophy"?category:src===1?"Demonology":src===14?"Angels":[0,7,25,49,51,52].includes(src)?"Ghosts & spirits":src===8?"Legendary creatures":"Deities & traditions";
  const [title,url]=refs[src];
  const source=src>=100&&src<150?community+" · Project Gutenberg":title+" · Wikipedia contributors";
  const status=fiction?"Fiction · "+community:hoax?beingType:kind==="Cryptids"?"Unverified report or legend":src===1?"Demonology index · Interpretations differ across traditions":"Religious, literary or folklore reference";
  const terms=kind==="Ghosts & spirits"?"spirit folklore":kind==="Deities & traditions"?"deities deity gods goddesses":kind==="Demonology"?"demons demon":kind;
- return {id:idFor(name,src),name,category,community,beingType,aliases,comparisonTags,kind,world:true,brief:!profile,
-  referenceOnly:fiction||hoax||!profile,searchTerms:[terms,kind],appearance:profile?.[0]||"",
+ const image=artAlt?{src:"art/world/"+src+".webp",alt:artAlt,credit:"The Spirit Atlas",type:"ai-illustration",license:"AI-generated illustration",caption:"Artistic interpretation of "+name+". This is an illustration, not documentary evidence."}:null;
+ return {image,id:idFor(name,src),name,category,community,beingType,aliases,comparisonTags,kind,world:true,brief:!profile,
+  referenceOnly:fiction||hoax||!profile||(src>=150&&category!=="Cryptids"),searchTerms:[terms,kind],appearance:profile?.[0]||"",
   attributedRole:profile?.[1]||(comparisonTags.length?"Index associations · "+comparisonTags.join(", "):""),
   evidenceStatus:status,sourceContext:profile?source:"Name and context indexed from "+source+". Check the linked source for the account and its references.",
   interpretiveNote:fiction?"This figure belongs to a fictional work.":hoax?"Included for comparison with reported encounters.":src===1?"The source groups figures from several traditions under demonology. Communities may describe them differently.":"Names, roles and spellings vary between accounts.",

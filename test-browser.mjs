@@ -13,6 +13,11 @@ try{
   assert.equal(await page.locator("#entity-name").innerText(),"Odin");
   assert.ok(await page.locator("#entity-image").evaluate(e=>e.complete&&e.naturalWidth>0));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"horizontal overflow");
+  assert.equal(await page.locator("#art-total").innerText(),"100");
+  await page.locator("#search").fill("Snallygaster");
+  await page.getByRole("button",{name:"Go",exact:true}).click();
+  await page.locator("#entity-image").waitFor({state:"visible"});
+  assert.ok(await page.locator("#entity-image").evaluate(e=>e.src.endsWith("/169.webp")&&e.naturalWidth>0));
   for(const [term,name] of [["Spectre","Ghost"],["Chatawa Monster","Chatawa Monster"],["Cthulhu","Cthulhu"],["Murugan","Kartikeya"]]){
     await page.locator("#search").fill(term);
     await page.getByRole("button",{name:"Go",exact:true}).click();

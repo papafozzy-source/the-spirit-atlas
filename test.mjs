@@ -53,3 +53,24 @@ for(const e of world){
 assert.equal(world.find(e=>e.name==='Cthulhu').kind,'Fiction');
 assert.ok(world.find(e=>e.name==='Ghost').aliases.includes('Spectre'));
 console.log('World index checks passed.');
+
+assert.equal(world.filter(e=>e.brief).length,4664);
+assert.ok(world.filter(e=>e.category==='Cryptids').every(e=>e.appearance&&e.attributedRole));
+const plates=world.filter(e=>e.image);
+assert.equal(plates.length,16);
+for(const e of plates){
+ assert.ok(e.image.alt&&e.image.caption&&e.appearance);
+ assert.equal(fs.readFileSync(e.image.src).toString('ascii',8,12),'WEBP');
+}
+import {execFileSync} from "node:child_process";
+import os from "node:os";
+import path from "node:path";
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'atlas-'));
+try{
+ const out=path.join(tmp,'offline.html');
+ execFileSync(process.execPath,['build-offline.mjs',out]);
+ const offline=fs.readFileSync(out,'utf8');
+ const sandbox={window:{}};
+ vm.runInNewContext(offline.split('<script>')[1].split('</script>')[0],sandbox);
+ assert.equal(sandbox.window.ATLAS_CATALOG.filter(e=>e.image?.src.startsWith('data:image/webp;base64,')).length,16);
+}finally{fs.rmSync(tmp,{recursive:true})}
