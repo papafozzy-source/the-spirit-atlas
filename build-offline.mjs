@@ -20,7 +20,7 @@ for(const e of [...entries,...fieldClasses,...catalog]){
  delete e.image.thumb;
 }
 const data="window.ATLAS_RECORDS="+JSON.stringify(entries).replace(/</g,"\\u003c")+";\nwindow.ATLAS_FIELD_CLASSES="+JSON.stringify(fieldClasses).replace(/</g,"\\u003c")+";";
-let html=read("index.html").replace('<link rel="stylesheet" href="atlas.css">',"<style>\n"+read("atlas.css")+"\n</style>").replace(/<script defer src="(?:data|atlas-additions|world(?:-\d+)?|atlas)\.js"><\/script>/g,"");
+let html=read("index.html").replace(/<link rel="stylesheet" href="atlas\.css(?:\?v=[\w-]+)?">/,"<style>\n"+read("atlas.css")+"\n</style>").replace(/<script defer src="(?:data|atlas-additions|world(?:-\d+)?|atlas)\.js(?:\?v=[\w-]+)?"><\/script>/g,"");
 html=html.replace("</body>","<script>\n"+data+"\n"+"window.ATLAS_CATALOG="+JSON.stringify(catalog).replace(/</g,"\\u003c")+";\n</script>\n<script>\n"+read("atlas.js").replace(/<\/script/gi,"<\\/script")+"\n</script>\n</body>");
 const out=process.argv[2]||"Spirit_Atlas_Offline.html";
 fs.writeFileSync(out,html);

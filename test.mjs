@@ -70,6 +70,7 @@ try{
  const out=path.join(tmp,'offline.html');
  execFileSync(process.execPath,['build-offline.mjs',out]);
  const offline=fs.readFileSync(out,'utf8');
+ assert.ok(!offline.includes('<script defer src=')&&!offline.includes('<link rel="stylesheet"'));
  const sandbox={window:{}};
  vm.runInNewContext(offline.split('<script>')[1].split('</script>')[0],sandbox);
  assert.equal(sandbox.window.ATLAS_CATALOG.filter(e=>e.image?.src.startsWith('data:image/webp;base64,')).length,16);
