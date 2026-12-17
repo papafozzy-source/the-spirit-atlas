@@ -5,3 +5,9 @@
 @media print{body,main,.work-panel,.report-block{background:#fff;color:#111}.masthead,footer,.page-intro,.questions,.wide-field,#match,.entry-actions{display:none!important}.report-block h2,.report-block h3,.match-item button,.match-item small{color:#111}.report-block{border:none;padding:0;margin:0}.report-block p{color:#111}}
 
 #collection,.load-more{width:100%;min-width:0}.load-more{color:var(--gold);padding:12px;background:#19251f;border:1px solid #685f43;border-radius:5px}.entity-panel,.comparison-card,.entry-text,.entity-summary{overflow-wrap:anywhere}.catalog{min-width:0}.entry-text{min-width:0}.comparison-controls select{min-width:0;max-width:100%}
+
+.question{min-width:0}
+.observation-options:not([hidden]){display:grid;margin-top:6px;border:1px solid #4b5851;border-radius:6px;padding:4px 10px}
+.questions .observation-options label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
+.observation-options input{width:19px;height:19px;min-height:0;padding:0;margin:0;accent-color:var(--gold)}
+@media print{.identify-tip{display:none}}

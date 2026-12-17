@@ -113,10 +113,61 @@ $("first").onchange=compare;$("second").onchange=compare;
 const fields={
  "Appearance":["Shadow figure","Apparition","Animal-like","Winged","Serpent"],"Environment":["Forest","Water","Residence","Cemetery","Mountain"],"Behavior":["Watching silently","Crying","Mimicry","Disappeared","Apparent response","Conversation","Misleading behavior","Protective behavior","Threatening behavior"],"Reported activity":["Moving objects","Knocking","Doors moving","Physical disturbance","Footsteps","Familiar voice","Familiar appearance","Recurring apparition","Nature-associated report"],"Pattern":["Repeating sequence","Coincides with crisis"],"Focus":["Same location","Follows person","Follows object"],"Body shape":["Humanlike","Animal-like","Indistinct"],"Height":["Under 5 feet","5–7 feet","Over 7 feet"],"Eyes":["No visible eyes","Visible eyes"],"Movement":["Still","Walking","Running","Floating"],"Reaction to light":["Disappeared","Remained visible"],"Lighting":["Daylight","Flashlight only","Dusk","Complete darkness"],"Distance":["Under 10 feet","10–50 feet","50–100 feet","Over 100 feet"],"Duration":["Under 5 seconds","5–30 seconds","30 seconds–2 minutes","Over 2 minutes"],"Witnesses":["Single witness","Multiple witnesses"],"Sounds":["Rustling vegetation","Silence","Voice"],"Region":null
 };
-for(const [key,opts] of Object.entries(fields)){const l=el("label",key,$("questions"));const n=el(opts?"select":"input",undefined,l);n.name=key;n.setAttribute("aria-label",key);if(opts){for(const v of ["Unknown",...opts])el("option",v,n).value=v}else n.placeholder="e.g. Mississippi, USA"}
+const multipleFields=new Set(["Appearance","Environment","Behavior","Reported activity","Pattern","Focus","Body shape","Movement","Sounds"]);
+const everything="All of the above", several="Choose several…";
+const controls=new Map();
+for(const [key,opts] of Object.entries(fields)){
+ const group=el("div",undefined,$("questions"),"question");
+ const label=el("label",key,group);
+ const input=el(opts?"select":"input",undefined,label);
+ input.name=key;input.setAttribute("aria-label",key);
+ const control={input,checks:[]};controls.set(key,control);
+ if(!opts){input.placeholder="e.g. Mississippi, USA";continue}
+ const multi=multipleFields.has(key);
+ for(const v of ["Unknown",...opts,...(multi?[everything,several]:[])])el("option",v,input).value=v;
+ if(!multi)continue;
+ const panel=el("div",undefined,group,"observation-options");
+ panel.setAttribute("role","group");panel.setAttribute("aria-label",key+" choices");
+ for(const choice of opts){
+  const line=el("label",undefined,panel);
+  const box=el("input",undefined,line);box.type="checkbox";box.value=choice;
+  el("span",choice,line);control.checks.push(box);
+ }
+ control.refresh=()=>{panel.hidden=input.value!==several};
+ input.onchange=()=>{
+  if(input.value===several)for(const box of control.checks)box.checked=control.last===everything||box.value===control.last;
+  control.last=input.value;control.refresh();
+ };
+ control.refresh();
+}
+function readAnswers(){
+ const answers={};
+ for(const [key,{input,checks}] of controls){
+  if(checks.length&&input.value===several){
+   const values=checks.filter(b=>b.checked).map(b=>b.value);
+   if(!values.length){checks[0].setCustomValidity("Select at least one choice or switch to Unknown.");checks[0].reportValidity();checks[0].setCustomValidity("");return null}
+   answers[key]=values;
+  }else answers[key]=input.value;
+ }
+ return answers;
+}
+function restoreAnswers(answers){
+ for(const [key,control] of controls){
+  const value=answers[key]??(fields[key]?"Unknown":"");
+  control.input.value=Array.isArray(value)?several:value;
+  control.last=control.input.value;
+  for(const box of control.checks)box.checked=Array.isArray(value)&&value.includes(box.value);
+  control.refresh?.();
+ }
+}
+function observations(key,value){
+ if(!multipleFields.has(key))return [value];
+ if(value===everything)return fields[key];
+ return Array.isArray(value)?value:[value];
+}
 const observationOnly=new Set(["Lighting","Distance","Duration","Witnesses","Sounds","Region","Movement"]);
 function assess(answers){
- const specified=Object.entries(answers).filter(([k,v])=>v&&v!=="Unknown");
+ const specified=Object.entries(answers).flatMap(([key,value])=>observations(key,value).filter(v=>v&&v!=="Unknown").map(v=>[key,v]));
  const characteristics=specified.filter(([k])=>!observationOnly.has(k));
  const matches=all.filter(e=>!e.fieldClass&&!e.referenceOnly).map(e=>{
  const hits=characteristics.filter(([k,v])=>e.matchTags?.includes(v)||searchIndex.get(e.id).includes(normalize(v))).map(([k,v])=>({field:k,value:v}));
@@ -126,7 +177,7 @@ function assess(answers){
  if(answers.Lighting==="Flashlight only"||answers.Lighting==="Complete darkness"||answers.Lighting==="Dusk")ordinary.push("Low light, narrow flashlight beams, shadows, adaptation and contrast can hide important detail.");
  if(answers.Distance==="50–100 feet"||answers.Distance==="Over 100 feet")ordinary.push("Distance makes height, eye detail and body shape estimates uncertain; measure the location in daylight.");
  if(answers["Reaction to light"]==="Disappeared")ordinary.push("Consider movement beyond the beam, a change in viewing angle, concealment or a shadow no longer cast by the light.");
- if(answers.Sounds==="Rustling vegetation"||answers.Environment==="Forest")ordinary.push("Wind, wildlife, brush movement or a person moving through vegetation can create rustling.");
+ if(observations("Sounds",answers.Sounds).includes("Rustling vegetation")||observations("Environment",answers.Environment).includes("Forest"))ordinary.push("Wind, wildlife, brush movement or a person moving through vegetation can create rustling.");
  if(answers.Witnesses==="Multiple witnesses")ordinary.push("Collect independent statements before witnesses discuss details. Agreement is relevant but does not verify a supernatural cause.");
  const classFields=new Set(["Appearance","Behavior","Reported activity","Pattern","Focus","Body shape"]);
  const classAnswers=characteristics.filter(([k])=>classFields.has(k));
@@ -137,7 +188,7 @@ function assess(answers){
 let current=null;
 function renderReport(c){
  const box=$("report");box.replaceChildren();const p=el("article",undefined,box,"report-block");el("h2","Investigation report",p);
- const list=el("p",Object.entries(c.answers).filter(([,v])=>v&&v!=="Unknown").map(([k,v])=>k+": "+v).join(" · ")||"No characteristics specified.",p,"muted");
+ const list=el("p",Object.entries(c.answers).filter(([,v])=>v&&v!=="Unknown").map(([k,v])=>k+": "+(multipleFields.has(k)&&v===everything?everything+" ("+fields[k].join(", ")+")":observations(k,v).join(", "))).join(" · ")||"No characteristics specified.",p,"muted");
  el("h3","Possible field classifications",p);
  for(const e of c.classifications||[]){const row=el("div",undefined,p,"match-item");const b=el("button",e.name,row);b.onclick=()=>openEntry(e.id,true);el("p",e.description,row);el("p",e.hits.map(h=>h.field+": "+h.value).join(" · ")||"Insufficient defining observations.",row,"muted");el("p",e.checks,row)}
  el("p","Descriptive categories may overlap; they do not identify a supernatural cause.",p,"muted");
@@ -149,14 +200,14 @@ function renderReport(c){
  el("h3","Evidence assessment",p);el("p",c.assessment,p);
  if(c.notes)el("p","Witness notes: "+c.notes,p);
 }
-$("match").onclick=()=>{const answers=Object.fromEntries(new FormData($("questions")));const results=assess(answers);current={id:Date.now().toString(36),date:new Date().toISOString(),notes:$("notes").value,...results};renderReport(current);$("save").disabled=false;$("print").disabled=false;$("case-status").textContent=""};
+$("match").onclick=()=>{const answers=readAnswers();if(!answers)return;const results=assess(answers);current={id:Date.now().toString(36),date:new Date().toISOString(),notes:$("notes").value,...results};renderReport(current);$("save").disabled=false;$("print").disabled=false;$("case-status").textContent=""};
 const key="spirit-atlas-cases-v1";let temporaryCases=[];let storageAvailable=true;
 function read(){if(!storageAvailable)return temporaryCases;try{const saved=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(saved)?saved:[]}catch{storageAvailable=false;return temporaryCases}}
 function write(v){temporaryCases=v;if(storageAvailable){try{localStorage.setItem(key,JSON.stringify(v))}catch{storageAvailable=false}}}
 $("save").onclick=()=>{if(!current)return;try{current.notes=$("notes").value;const all=read().filter(c=>c.id!==current.id);all.push(current);write(all);text("case-status",storageAvailable?"Saved on this device.":"Saved for this session only; export cases before closing.")}catch{ text("case-status","Storage unavailable; print the report or use another browser.")}};
 $("print").onclick=()=>{if(current){current.notes=$("notes").value;renderReport(current);window.print()}};
 function renderCases(){const root=$("case-list");root.replaceChildren();const cases=read();if(!cases.length){el("div","No saved cases on this device.",root,"empty-state");return}for(const c of cases.slice().reverse()){const card=el("article",undefined,root);el("h2","Case "+c.id,card);el("p",new Date(c.date).toLocaleString(),card,"muted");el("p",c.assessment,card);el("p",c.notes||"No witness notes.",card);
- const open=el("button","Open report",card);open.onclick=()=>{current=c;show("identify");$("notes").value=c.notes||"";for(const [k,v] of Object.entries(c.answers||{}))if($("questions").elements.namedItem(k))$("questions").elements.namedItem(k).value=v;renderReport(c);$("save").disabled=false;$("print").disabled=false};
+ const open=el("button","Open report",card);open.onclick=()=>{current=c;show("identify");$("notes").value=c.notes||"";restoreAnswers(c.answers||{});renderReport(c);$("save").disabled=false;$("print").disabled=false};
  const del=el("button","Delete local case",card);del.onclick=()=>{if(confirm("Delete this case from this device?")){try{write(read().filter(x=>x.id!==c.id));renderCases()}catch{alert("Could not delete the case.")}}}}}
 $("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(read(),null,2)],{type:"application/json"}));const a=el("a");a.href=url;a.download="spirit-atlas-cases.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 if(!records.length){text("count","Reference data did not load");return;}text("entry-total",String(all.length));text("art-total",String(all.filter(e=>e.image).length));
